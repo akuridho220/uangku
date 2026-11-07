@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { navItems } from "./nav-items"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
 export function Sidebar() {
   const { session, signOut } = useAuth()
@@ -37,6 +38,7 @@ export function Sidebar() {
         <p className="truncate px-3 pb-2 text-xs text-muted-foreground">
           {session?.user.email}
         </p>
+        <ThemeToggle withLabel />
         <Button variant="ghost" className="w-full justify-start gap-3" onClick={signOut}>
           <LogOut className="size-4" />
           Keluar

@@ -47,8 +47,8 @@
   --card-foreground: oklch(0.987 0.002 197.1);
   --popover: oklch(0.218 0.008 223.9);
   --popover-foreground: oklch(0.987 0.002 197.1);
-  --primary: oklch(0.473 0.137 46.201);
-  --primary-foreground: oklch(0.987 0.022 95.277);
+    --primary: oklch(0.769 0.188 70.08);
+  --primary-foreground: oklch(0.279 0.077 45.635);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.275 0.011 216.9);
@@ -132,3 +132,18 @@
     cursor: pointer;
   }
 }
+
+/* Pengalih warna bawaan browser (kalender, scrollbar, dll.) */
+:root {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+/* Teks status yang kurang terbaca di latar gelap dibuat lebih terang */
+.dark .text-green-600 { color: #4ade80; }
+.dark .text-red-600 { color: #f87171; }
+.dark .text-teal-600 { color: #2dd4bf; }
+.dark .text-amber-600 { color: #fbbf24; }
+.dark .text-blue-600 { color: #60a5fa; }

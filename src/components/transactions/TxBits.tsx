@@ -8,7 +8,10 @@ export function CashflowPill({ item }: { item: TxItem }) {
   return (
     <span
       className="inline-block rounded-full px-2.5 py-0.5 text-xs font-medium"
-      style={{ backgroundColor: `${color}22`, color }}
+      style={{
+        backgroundColor: `${color}22`,
+        color: `color-mix(in oklab, ${color} 65%, var(--foreground))`,
+      }}
     >
       {label}
     </span>
