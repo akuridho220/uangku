@@ -99,8 +99,11 @@ class QueryBuilder implements PromiseLike<Result> {
   private returning: string | null = null
   private mode: "many" | "single" | "maybe" = "many"
   private conflict: string[] = ["id"]
+  private table: string
 
-  constructor(private table: string) {}
+  constructor(table: string) {
+    this.table = table
+  }
 
   // ---- jenis operasi ----
   select(cols = "*") {

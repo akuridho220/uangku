@@ -1,8 +1,11 @@
 {
   "name": "uangku",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Aplikasi pencatatan keuangan pribadi (PWA) dengan React, Vite, shadcn/ui, dan Supabase",
+  "license": "MIT",
   "type": "module",
+  "engines": { "node": ">=20" },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
