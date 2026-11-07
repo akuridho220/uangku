@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase"
 import type { Position } from "@/lib/stocks"
+import { isDemoActive } from "@/demo/mode"
+import { todayISO } from "@/lib/date"
 
 type Quote = { price: number | null; date: string | null; error?: string }
 
@@ -24,6 +26,7 @@ async function fetchQuotes(tickers: string[]): Promise<Record<string, Quote>> {
 
 /** Mengambil harga terbaru untuk semua posisi aktif lalu menyimpannya. */
 export async function refreshPositionPrices(positions: Position[]) {
+  if (isDemoActive()) return simulateRefresh(positions)
   const quotes = await fetchQuotes(positions.map((p) => p.stock.ticker))
   const now = new Date().toISOString()
   const updated: string[] = []
@@ -47,4 +50,23 @@ export async function refreshPositionPrices(positions: Position[]) {
   )
 
   return { updated, failed }
+}
+
+async function simulateRefresh(positions: Position[]) {
+  const now = new Date().toISOString()
+  const today = todayISO()
+  const updated: string[] = []
+
+  for (const p of positions) {
+    const base = p.price ?? Math.round(p.avgCost)
+    const moved = base * (1 + (Math.random() - 0.5) * 0.04)
+    const price = Math.max(50, Math.round(moved / 5) * 5)
+    const { error } = await supabase
+      .from("stocks")
+      .update({ price, price_date: today, price_updated_at: now })
+      .eq("id", p.stock.id)
+    if (!error) updated.push(p.stock.ticker)
+  }
+
+  return { updated, failed: [] as string[] }
 }

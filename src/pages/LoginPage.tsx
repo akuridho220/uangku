@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { DEMO_ENABLED, enterDemo } from "@/demo/mode"
 
 export default function LoginPage() {
   const { session } = useAuth()
@@ -63,6 +64,17 @@ export default function LoginPage() {
               {submitting ? "Masuk…" : "Masuk"}
             </Button>
           </form>
+          {DEMO_ENABLED && (
+            <div className="mt-4 border-t pt-4 text-center">
+              <p className="mb-2 text-sm text-muted-foreground">Ingin melihat fitur-fiturnya dulu?</p>
+              <Button type="button" variant="outline" className="w-full" onClick={enterDemo}>
+                Coba demo
+              </Button>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Memakai data contoh yang hanya tersimpan di browser-mu. Tidak ada data yang dikirim ke server.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
