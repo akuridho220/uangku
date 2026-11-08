@@ -23,3 +23,9 @@ Perubahan yang membutuhkan SQL tambahan akan ditandai **[SQL]** beserta skripnya
 
 ### Ditambahkan
 - Mode demo di browser (tanpa server) dengan data contoh, diaktifkan lewat `VITE_ENABLE_DEMO`
+
+## [1.3.0] - 2026-11-08
+
+### Ditambahkan
+- Halaman Akun: ubah password dan catatan tentang pengelolaan data
+- Cache harga saham 5 menit di fungsi server

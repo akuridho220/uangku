@@ -4,6 +4,8 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
 type Quote = { price: number | null; date: string | null; error?: string }
+const cache = new Map<string, { quote: Quote; at: number }>()
+const TTL_MS = 5 * 60 * 1000
 
 // Hanya pengguna yang login ke Supabase-mu yang boleh memakai fungsi ini.
 async function isAuthorized(authHeader: string | undefined) {
@@ -76,7 +78,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // satu per satu dengan jeda kecil agar tidak memicu pembatasan laju
   const quotes: Record<string, Quote> = {}
   for (const t of tickers) {
+    const hit = cache.get(t)
+    if (hit && Date.now() - hit.at < TTL_MS) {
+      quotes[t] = hit.quote
+      continue
+    }
+
     quotes[t] = await fetchQuote(t)
+    if (quotes[t].price !== null) cache.set(t, { quote: quotes[t], at: Date.now() })
     await new Promise((r) => setTimeout(r, 150))
   }
 

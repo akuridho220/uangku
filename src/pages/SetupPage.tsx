@@ -5,6 +5,7 @@ import { CashflowsTab } from "@/components/setup/CashflowsTab"
 import { ImportTab } from "@/components/setup/ImportTab"
 import { useSearchParams } from "react-router-dom"
 import { BackupTab } from "@/components/setup/BackupTab"
+import { AccountSecurity } from "@/components/setup/AccountSecurity"
 
 export default function SetupPage() {
   const [searchParams] = useSearchParams()
@@ -38,6 +39,7 @@ export default function SetupPage() {
           <CashflowsTab />
         </TabsContent>
         <TabsContent value="data" className="mt-4 space-y-8">
+          <AccountSecurity />
           <BackupTab />
           <ImportTab />
         </TabsContent>
