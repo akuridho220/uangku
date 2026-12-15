@@ -9,10 +9,16 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { OptionSelect } from "@/components/OptionSelect"
+import { formatRupiah } from "@/lib/format"
 
 export type Kind = "income" | "spending" | "bills" | "saving_invest" | "financial_goals" | "transfer"
 export type Direction = "deposit" | "withdraw"
-export type TransactionPreset = { kind: Kind; categoryId: string; direction: Direction }
+export type TransactionPreset = {
+  kind: Kind
+  categoryId: string
+  direction: Direction
+  availableValue?: number
+}
 
 type DialogProps = {
   open: boolean
@@ -245,6 +251,21 @@ function TransactionForm({ item, preset, cashflows, categories, accounts, onCanc
       <div className="space-y-2">
         <Label htmlFor="tx-amount">Nominal (Rp)</Label>
         <CurrencyInput id="tx-amount" value={amount} onChange={setAmount} />
+        {isSavingKind &&
+          direction === "withdraw" &&
+          preset?.availableValue !== undefined &&
+          preset.availableValue > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Nilai saat ini sekitar {formatRupiah(preset.availableValue)}.{" "}
+              <button
+                type="button"
+                className="font-medium text-primary hover:underline"
+                onClick={() => setAmount(String(preset.availableValue))}
+              >
+                Cairkan semua
+              </button>
+            </p>
+          )}
       </div>
 
       {kind === "transfer" ? (

@@ -52,10 +52,12 @@ export default function SavingsPage() {
   const [actionError, setActionError] = useState<string | null>(null)
 
   function openTx(pot: CategoryRow, isGoal: boolean, direction: "deposit" | "withdraw") {
+    const s = stats.get(pot.id)
     setPreset({
       kind: isGoal ? "financial_goals" : "saving_invest",
       categoryId: pot.id,
       direction,
+      availableValue: s?.configured ? Math.max(0, Math.round(s.value)) : undefined,
     })
     setTxOpen(true)
   }

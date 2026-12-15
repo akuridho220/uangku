@@ -94,6 +94,14 @@ export function SavingCard({
               </div>
             </div>
 
+            {stats.withdrawals > 0 && stats.value <= 0 && (
+              <p className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+                Seluruh dana sudah dicairkan. Total keuntungan selama dicatat: {signed(stats.gain)}. Modal
+                bernilai negatif karena yang dicairkan lebih besar dari total setoran (keuntungan ikut
+                dicairkan).
+              </p>
+            )}
+
             {progress !== null && target && (
               <div className="space-y-1.5">
                 <div className="h-2 overflow-hidden rounded-full bg-muted">

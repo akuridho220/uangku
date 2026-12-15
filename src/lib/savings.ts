@@ -26,23 +26,34 @@ export type PotStats = {
   series: SeriesPoint[]
 }
 
+// Titik acuan waktu: tanggal + waktu pencatatan. Dipakai untuk menentukan urutan
+// arus uang terhadap update nilai pada tanggal yang sama.
+type Cursor = { date: string; at: string }
+
+// Arus pada tanggal mulai dianggap sudah termasuk nilai awal.
+const START_AT = "\uffff"
+
 const toTime = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number)
   return new Date(y, m - 1, d).getTime()
 }
 
-/** Arus bersih (setoran − pencairan) dengan after < tanggal <= until. */
-function netFlow(flows: TransactionRow[], after: string, until: string | null) {
+/** Arus t terjadi setelah kursor c: tanggal lebih baru, atau tanggal sama tetapi dicatat lebih akhir. */
+const isAfter = (t: TransactionRow, c: Cursor) =>
+  t.tx_date > c.date || (t.tx_date === c.date && t.created_at > c.at)
+
+/** Arus bersih (setoran − pencairan) yang terjadi setelah `after` dan tidak melewati `until`. */
+function netFlow(flows: TransactionRow[], after: Cursor, until: Cursor | null) {
   let sum = 0
   for (const t of flows) {
-    if (t.tx_date <= after) continue
-    if (until !== null && t.tx_date > until) continue
+    if (!isAfter(t, after)) continue
+    if (until !== null && isAfter(t, until)) continue
     sum += t.account_in_id ? -t.amount : t.amount
   }
   return sum
 }
 
-/** Titik-titik untuk grafik: nilai dan modal pada setiap tanggal ada kejadian, plus hari ini. */
+/** Titik-titik grafik: nilai dan modal di akhir setiap tanggal yang ada kejadian, plus hari ini. */
 function buildSeries(
   startDate: string,
   opening: number,
@@ -53,24 +64,31 @@ function buildSeries(
   let capital = opening
   const points: SeriesPoint[] = [{ date: startDate, t: toTime(startDate), value, capital }]
 
-  const dates = new Set<string>()
-  for (const t of own) if (t.tx_date > startDate) dates.add(t.tx_date)
-  for (const v of vals) dates.add(v.val_date)
+  type Ev = { date: string; at: string; flow?: number; value?: number }
+  const events: Ev[] = [
+    ...own.map((t) => ({
+      date: t.tx_date,
+      at: t.created_at,
+      flow: t.account_in_id ? -t.amount : t.amount,
+    })),
+    ...vals.map((v) => ({ date: v.val_date, at: v.created_at, value: v.value })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.at.localeCompare(b.at))
 
-  for (const date of [...dates].sort()) {
-    if (date > startDate) {
-      for (const t of own) {
-        if (t.tx_date !== date) continue
-        const delta = t.account_in_id ? -t.amount : t.amount
-        value += delta
-        capital += delta
-      }
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i]
+    if (e.flow !== undefined) {
+      value += e.flow
+      capital += e.flow
+    } else if (e.value !== undefined) {
+      value = e.value
     }
-    const sameDay = vals.filter((v) => v.val_date === date)
-    if (sameDay.length > 0) value = sameDay[sameDay.length - 1].value
 
-    if (date === startDate) points[0] = { ...points[0], value }
-    else points.push({ date, t: toTime(date), value, capital })
+    // satu titik per tanggal, diambil setelah semua kejadian hari itu diproses
+    const next = events[i + 1]
+    if (!next || next.date !== e.date) {
+      if (e.date === startDate) points[0] = { ...points[0], value }
+      else points.push({ date: e.date, t: toTime(e.date), value, capital })
+    }
   }
 
   const today = todayISO()
@@ -104,28 +122,29 @@ export function computePot(
     }
   }
 
-  const own = flows.filter((t) => t.category_id === category.id)
+  // hanya arus setelah tanggal mulai yang dihitung
+  const own = flows.filter((t) => t.category_id === category.id && t.tx_date > startDate)
   const vals = valuations
     .filter((v) => v.category_id === category.id && v.val_date >= startDate)
     .sort((a, b) => a.val_date.localeCompare(b.val_date) || a.created_at.localeCompare(b.created_at))
 
-  let prevDate = startDate
+  let prev: Cursor = { date: startDate, at: START_AT }
   let prevValue = category.opening_value
   const history: HistoryRow[] = []
 
   for (const v of vals) {
-    const expected = prevValue + netFlow(own, prevDate, v.val_date)
+    const cur: Cursor = { date: v.val_date, at: v.created_at }
+    const expected = prevValue + netFlow(own, prev, cur)
     history.push({ id: v.id, date: v.val_date, value: v.value, expected, gain: v.value - expected })
-    prevDate = v.val_date
+    prev = cur
     prevValue = v.value
   }
 
-  const value = prevValue + netFlow(own, prevDate, null)
+  const value = prevValue + netFlow(own, prev, null)
 
   let deposits = 0
   let withdrawals = 0
   for (const t of own) {
-    if (t.tx_date <= startDate) continue
     if (t.account_in_id) withdrawals += t.amount
     else deposits += t.amount
   }

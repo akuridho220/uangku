@@ -29,3 +29,11 @@ Perubahan yang membutuhkan SQL tambahan akan ditandai **[SQL]** beserta skripnya
 ### Ditambahkan
 - Halaman Akun: ubah password dan catatan tentang pengelolaan data
 - Cache harga saham 5 menit di fungsi server
+
+## [1.3.1] - 2026-12-15
+
+### Diperbaiki
+- Urutan update nilai dan pencairan/setoran pada tanggal yang sama kini mengikuti waktu pencatatan
+
+### Ditambahkan
+- Tombol "Cairkan semua" pada pencairan tabungan dan goal

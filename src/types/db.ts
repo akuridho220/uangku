@@ -34,6 +34,7 @@ export type TransactionRow = {
   amount: number
   account_in_id: string | null
   account_out_id: string | null
+  created_at: string
 }
 
 export type BudgetRow = {
